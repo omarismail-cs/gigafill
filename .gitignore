@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+*.zip
+*.json.bak
+autofill-profile.json
+tesla-autofill-backup.json

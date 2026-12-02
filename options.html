@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gigafill · Tesla profile</title>
+<link rel="icon" href="icons/icon32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<style>
+  :root {
+    --ground:#0E0E12; --sheet:#16161B; --field:#1F1F26; --rule:#2A2A32;
+    --ink:#F5F5F7; --ink-2:#A2A2AD; --ink-3:#6C6C77;
+    --lime:#2BF35C; --on-lime:#07150B; --lime-wash:rgba(43,243,92,.09);
+    --blue:var(--lime); --blue-wash:var(--lime-wash); --green:var(--lime); --amber:#F5B544; --amber-wash:rgba(245,181,68,.08);
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:32px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
+  body { margin:0; background:var(--ground); color:var(--ink); font:15px/1.55 "Manrope", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+
+  .shell { display:grid; grid-template-columns:280px minmax(0, 1fr); max-width:1480px; margin:0 auto; gap:48px; padding:40px clamp(20px, 4vw, 56px) 120px; }
+
+  /* ---- rail ---- */
+  .rail { position:sticky; top:40px; align-self:start; }
+  .brand { display:flex; align-items:center; gap:10px; margin-bottom:26px; color:var(--ink); }
+  .brand .mark { width:34px; height:34px; }
+  .brand span { font-size:25px; font-weight:800; letter-spacing:-.035em; }
+  .rail h1 { margin:0 0 4px; font-size:21px; line-height:1.15; font-weight:780; letter-spacing:-.01em; }
+  .rail .lede { margin:0 0 28px; color:var(--ink-2); font-size:13.5px; }
+  .track { list-style:none; margin:0 0 28px; padding:0; position:relative; }
+  .track::before { content:""; position:absolute; left:13px; top:14px; bottom:14px; width:2px; background:var(--rule); }
+  .track li a { position:relative; display:grid; grid-template-columns:28px 1fr; gap:12px; align-items:center; padding:8px 0; color:var(--ink-2); text-decoration:none; }
+  .track li a:hover { color:var(--ink); }
+  .dot { width:28px; height:28px; border-radius:50%; background:var(--ground); border:2px solid var(--rule); display:grid; place-items:center; font-size:12px; font-weight:750; color:var(--ink-3); position:relative; z-index:1; }
+  .track li.done .dot { background:var(--lime); border-color:var(--lime); color:var(--on-lime); }
+  .track li.current a { color:var(--ink); }
+  .track li.current .dot { border-color:var(--ink); color:var(--ink); }
+  .track b { display:block; font-weight:600; font-size:14px; }
+  .track small { display:block; font-size:12px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+
+  .save { width:100%; height:46px; border:0; border-radius:10px; background:var(--field); color:var(--ink-2); font:inherit; font-weight:650; font-size:14.5px; cursor:pointer; transition:background .15s; }
+  .save:hover { color:var(--ink); }
+  .save.dirty { background:var(--lime); color:var(--on-lime); }
+  .save-note { margin:8px 0 0; font-size:12.5px; color:var(--ink-3); min-height:19px; }
+  .save-note.ok { color:var(--green); }
+  .side-links { margin-top:22px; display:flex; gap:14px; font-size:12.5px; }
+  .side-links button { background:none; border:0; padding:0; font:inherit; color:var(--ink-2); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .side-links button:hover { color:var(--ink); }
+
+  /* ---- sheet ---- */
+  .sheet { background:var(--sheet); border-radius:18px; border:1px solid var(--rule); }
+  .part { display:grid; grid-template-columns:96px minmax(0, 1fr); padding:40px 48px 44px 24px; border-top:1px solid var(--rule); }
+  .part:first-child { border-top:0; }
+  .num { font-size:64px; line-height:.85; font-weight:800; letter-spacing:-.04em; color:#3A3A44; text-align:center; transition:color .25s; }
+  .part.complete .num { color:var(--green); }
+  .part h2 { margin:2px 0 4px; font-size:22px; line-height:1.2; font-weight:720; letter-spacing:-.01em; }
+  .part .sub { margin:0 0 26px; color:var(--ink-2); font-size:14px; max-width:58ch; }
+
+  .grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px 24px; }
+  .grid > * { min-width:0; }
+  .wide { grid-column:1 / -1; }
+  .f { display:flex; flex-direction:column; gap:6px; }
+  .f select { width:100%; min-width:0; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; }
+  .f > span { font-size:13px; font-weight:600; color:var(--ink); }
+  .f > span em { font-style:normal; font-weight:400; color:var(--ink-3); }
+  .f input, .f select { font:inherit; font-size:15px; height:44px; padding:0 14px; background:var(--field); color:var(--ink); border:1px solid transparent; border-radius:10px; color-scheme:dark; outline:none; transition:border-color .15s, background .15s; }
+  .f input:hover, .f select:hover { border-color:var(--rule); }
+  .f input:focus, .f select:focus { border-color:var(--lime); box-shadow:0 0 0 3px var(--lime-wash); }
+  .f .fh { color:var(--ink-3); font-size:12px; margin-top:-1px; }
+  .f input::placeholder { color:var(--ink-3); }
+  .f select { appearance:none; cursor:pointer; padding-right:36px;
+    background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);
+    background-position:calc(100% - 19px) 52%,calc(100% - 14px) 52%; background-size:5px 5px; background-repeat:no-repeat; }
+
+  /* yes / no questions */
+  .q { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px; align-items:center; padding:14px 0; border-top:1px solid var(--rule); }
+  .q:first-child { border-top:0; }
+  .q p { margin:0; font-size:14.5px; max-width:52ch; }
+  .q p small { display:block; color:var(--ink-3); font-size:12.5px; margin-top:2px; }
+  .yn { display:inline-grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; background:var(--field); border-radius:10px; }
+  .yn button { font:inherit; font-size:13.5px; font-weight:650; width:58px; height:32px; border:0; border-radius:7px; background:transparent; color:var(--ink-2); cursor:pointer; }
+  
+  .yn button:hover { color:var(--ink); }
+  .yn button[aria-pressed=true] { background:var(--lime); color:var(--on-lime); }
+  .yn button + button[aria-pressed=true] { background:var(--ink); color:var(--ground); }
+  .qs { display:grid; grid-template-columns:1fr; column-gap:56px; }
+  @media (min-width:1280px) { .qs { grid-template-columns:1fr 1fr; } .q:nth-child(2) { border-top:0; } }
+  .qs + .grid { margin-top:18px; }
+  .grid + .qs { margin-top:10px; }
+
+  .caution { margin:12px 0 0; padding:12px 14px; background:var(--amber-wash); border-left:3px solid var(--amber); color:var(--amber); font-size:13px; border-radius:0 4px 4px 0; }
+
+  /* resume */
+  .drop { display:flex; align-items:center; gap:14px; padding:14px 16px; background:var(--field); border:1.5px dashed #3A3A44; border-radius:12px; cursor:pointer; transition:.15s; }
+  .drop:hover, .drop.over { border-color:var(--blue); background:var(--blue-wash); }
+  .drop .ic { width:38px; height:46px; border-radius:6px; background:var(--sheet); border:1px solid var(--rule); display:grid; place-items:center; font-size:10px; font-weight:800; color:var(--ink-3); flex:none; }
+  .drop.has .ic { color:var(--green); border-color:var(--green); }
+  .drop .dt { flex:1; min-width:0; }
+  .drop .view { flex:none; height:34px; padding:0 16px; border:1px solid var(--rule); border-radius:8px; background:var(--sheet); color:var(--ink); font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
+  .drop .view:hover { border-color:var(--lime); color:var(--lime); }
+  .drop b { display:block; font-size:14px; font-weight:600; } .drop small { color:var(--ink-2); font-size:12.5px; }
+
+  /* extra rules */
+  .extra summary { cursor:pointer; list-style:none; display:flex; align-items:baseline; gap:10px; }
+  .extra summary::-webkit-details-marker { display:none; }
+  .extra summary h2 { margin:0; }
+  .extra summary .tw { color:var(--ink-3); font-size:13px; }
+  .extra[open] summary { margin-bottom:6px; }
+  .rule-row { display:grid; grid-template-columns:minmax(0,1fr) 170px 34px; gap:8px; margin-bottom:8px; }
+  .rule-row input { font:inherit; font-size:14px; height:40px; padding:0 12px; background:var(--field); border:1px solid transparent; border-radius:10px; outline:none; color:var(--ink); }
+  .rule-row input:focus { border-color:var(--lime); }
+  .rule-row .x { border:0; background:none; color:var(--ink-3); font-size:18px; cursor:pointer; border-radius:4px; }
+  .rule-row .x:hover { color:#FF6B6B; background:rgba(255,107,107,.1); }
+  .add { margin-top:4px; background:none; border:0; padding:6px 0; font:inherit; font-size:13.5px; font-weight:600; color:var(--blue); cursor:pointer; }
+
+  @media (max-width:860px) {
+    .shell { grid-template-columns:1fr; gap:20px; padding:20px 14px 110px; }
+    .rail { position:static; }
+    .track { display:none; }
+    .rail .save { position:fixed; left:14px; right:14px; bottom:14px; width:auto; z-index:5; box-shadow:0 8px 30px rgba(0,0,0,.6); }
+    .part { grid-template-columns:1fr; padding:26px 20px 30px; }
+    .num { text-align:left; font-size:44px; margin-bottom:8px; }
+    .grid { grid-template-columns:1fr; }
+    .q { grid-template-columns:1fr; gap:10px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand"><svg class="mark" viewBox="0 0 128 128" aria-hidden="true"><path d="M100 47 V40 A13 13 0 0 0 87 27 H41 A13 13 0 0 0 28 40 V88 A13 13 0 0 0 41 101 H87 A13 13 0 0 0 100 88 V68" fill="none" stroke="currentColor" stroke-width="12"/><polygon points="58,54 106,54 106,68 44,68" fill="var(--lime)"/></svg><span>gigafill</span></div>
+    <h1>Tesla application profile</h1>
+    <p class="lede">Fill this in once. The extension copies it into each step of the application.</p>
+    <ol class="track" id="track"></ol>
+    <button class="save" id="save">Save changes</button>
+    <p class="save-note" id="note">Stored only in this browser.</p>
+    <div class="side-links">
+      <button id="export">Export backup</button>
+      <button id="importBtn">Import backup</button>
+      <input type="file" id="importFile" accept=".json" hidden>
+    </div>
+  </aside>
+
+  <main class="sheet" id="sheet">
+    <section class="part extra-part" id="s-extra">
+      <div class="num" aria-hidden="true">+</div>
+      <div>
+        <details class="extra" id="extra">
+          <summary><h2>Other questions</h2><span class="tw" id="ruleCount"></span></summary>
+          <p class="sub">For questions not listed above, such as job-specific ones or other job sites. If a question contains one of the keywords, the extension uses your answer.</p>
+          <div id="qa"></div>
+          <button class="add" id="addRule">Add a rule</button>
+        </details>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="options.js"></script>
+</body>
+</html>
