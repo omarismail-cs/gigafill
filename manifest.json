@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "gigafill",
   "version": "1.0.0",
-  "description": "Fills Tesla job applications from your saved profile. Never submits for you.",
+  "description": "Fills job application forms from your saved profile, with built-in support for Tesla's careers site. Never submits for you.",
   "permissions": [
     "storage",
     "activeTab",

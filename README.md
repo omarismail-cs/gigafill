@@ -1,6 +1,8 @@
 # gigafill
 
-A Chrome extension that fills Tesla job applications from a profile you save once. It fills the fields and attaches your resume. You review each step and submit it yourself.
+A Chrome extension that fills job application forms from a profile you save once. It has built-in support for Tesla's careers site and falls back to reading field labels on other sites. It fills the fields and attaches your resume; you review each step and submit it yourself.
+
+> gigafill is an independent personal project. It is not affiliated with, endorsed by, or sponsored by Tesla, Inc. "Tesla" is used only to describe which careers site the extension supports.
 
 ## Install
 
